@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
-import Card from "@/components/Card";
 import { SelectDropdown } from "@/components/Dropdown";
-import MemberDropdown from "@/components/MemberDropdown";
 import PageHeader from "@/components/PageHeader";
 import Segmented from "@/components/Segmented";
 import { Unavailable } from "@/components/work/ui";
@@ -54,7 +52,8 @@ export default function TeamView() {
 function Team({ tasks }: { tasks: Task[] }) {
   const { members, memberOf } = useUser();
   const [period, setPeriod] = useState<Period>("week");
-  const [memberIds, setMemberIds] = useState(() => members.map((member) => member.id));
+  // A member whose card was clicked; the table then shows only their tasks. Click again to show everyone.
+  const [focus, setFocus] = useState<string>();
   const [state, setState] = useState("all");
 
   const [start, end] = periodRange(period);
@@ -65,8 +64,12 @@ function Team({ tasks }: { tasks: Task[] }) {
   // One row per assignee, since a task with several assignees counts for each of them.
   const rows = listed
     .flatMap((task) => (task.assigneeIds.length ? task.assigneeIds : [""]).map((assigneeId) => ({ task, assigneeId })))
-    .filter(({ assigneeId }) => (assigneeId ? memberIds.includes(assigneeId) : memberIds.length === members.length))
+    .filter(({ assigneeId }) => !focus || assigneeId === focus)
     .filter(({ task }) => state === "all" || (state === OVERDUE ? isOverdue(task) : task.status === state));
+  // Grouped by person in team order (정미경 → 김민주 → 김진), then 미지정; each group stays in deadline order.
+  const groups = [...members.map((m) => m.id), ""]
+    .map((id) => ({ id, rows: rows.filter((row) => row.assigneeId === id) }))
+    .filter((group) => group.rows.length > 0);
 
   return (
     <>
@@ -86,8 +89,15 @@ function Team({ tasks }: { tasks: Task[] }) {
         {members.map((member) => {
           const own = (list: Task[]) => list.filter((task) => task.assigneeIds.includes(member.id));
           const overdue = own(tasks).filter(isOverdue).length;
+          const selected = focus === member.id;
           return (
-            <Card key={member.id}>
+            <button
+              key={member.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setFocus(selected ? undefined : member.id)}
+              className={`rounded-xl border-2 bg-white px-6 py-5 text-left transition ${selected ? "border-ink" : "border-line hover:border-faint"} ${focus && !selected ? "opacity-50" : ""}`}
+            >
               <div className="flex items-center gap-3">
                 <Avatar label={member.short} size="lg" />
                 <div>
@@ -100,16 +110,25 @@ function Team({ tasks }: { tasks: Task[] }) {
                 <Stat label={`${label} 마감`} value={own(dueInPeriod).length} />
                 <Stat label="마감 지남" value={overdue} alert={overdue > 0} />
               </div>
-            </Card>
+            </button>
           );
         })}
       </div>
 
       <section className="rounded-xl border border-line bg-white">
         <div className="flex items-center justify-between px-6 py-4">
-          <h2 className="text-base font-bold">{label} 마감·마감 지난 업무</h2>
-          <div className="flex gap-2">
-            <MemberDropdown value={memberIds} onChange={setMemberIds} />
+          <h2 className="text-base font-bold">
+            {focus ? `${memberOf(focus)?.name} · ` : ""}
+            {label} 마감·마감 지난 업무
+          </h2>
+          <div className="flex items-center gap-2">
+            {focus ? (
+              <button type="button" onClick={() => setFocus(undefined)} className="text-sm text-muted hover:text-ink">
+                전체 보기
+              </button>
+            ) : (
+              <span className="text-sm text-muted">위 카드를 누르면 그 사람 업무만 봅니다</span>
+            )}
             <SelectDropdown
               label="진행상태"
               value={state}
@@ -125,7 +144,6 @@ function Team({ tasks }: { tasks: Task[] }) {
         <table className="w-full text-left">
           <thead className="text-muted">
             <tr className="border-t border-line">
-              <th className="w-[12%] px-6 py-3 font-normal">담당자</th>
               <th className="px-6 py-3 font-normal">업무</th>
               <th className="w-[24%] px-6 py-3 font-normal">프로젝트·카테고리</th>
               <th className="w-[15%] px-6 py-3 font-normal">마감일</th>
@@ -133,10 +151,19 @@ function Team({ tasks }: { tasks: Task[] }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ task, assigneeId }) => (
+            {groups.map((group) => [
+              <tr key={`group-${group.id}`} className="border-t border-line bg-soft">
+                <td colSpan={4} className={`px-6 py-2 text-sm font-bold ${group.id ? "" : "text-danger"}`}>
+                  {memberOf(group.id)?.name ?? "미지정"} <span className="font-normal text-muted">{group.rows.length}건</span>
+                </td>
+              </tr>,
+              ...group.rows.map(({ task, assigneeId }) => (
               <tr key={`${task.id}-${assigneeId}`} className="border-t border-line">
-                <td className={`px-6 py-3.5 ${assigneeId ? "" : "text-danger"}`}>{memberOf(assigneeId)?.name ?? "미지정"}</td>
-                <td className="px-6 py-3.5">{task.title}</td>
+                <td className="px-6 py-3.5">
+                  <a href={task.notionUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {task.title}
+                  </a>
+                </td>
                 <td className="px-6 py-3.5 text-muted">{projectLabel(task, tasks)}</td>
                 <td className="px-6 py-3.5 text-muted">{task.due && fullDate(task.due)}</td>
                 <td className={`px-6 py-3.5 ${isOverdue(task) ? "text-danger" : ""}`}>
@@ -144,10 +171,11 @@ function Team({ tasks }: { tasks: Task[] }) {
                   {isOverdue(task) && ` · ${OVERDUE}`}
                 </td>
               </tr>
-            ))}
+              )),
+            ])}
             {rows.length === 0 && (
               <tr className="border-t border-line">
-                <td colSpan={5} className="px-6 py-10 text-center text-muted">
+                <td colSpan={4} className="px-6 py-10 text-center text-muted">
                   해당 업무 없음
                 </td>
               </tr>
