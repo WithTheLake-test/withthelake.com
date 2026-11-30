@@ -10,7 +10,7 @@ const url = NOTION_TASKS_URL;
 export const members: Member[] = [
   { id: "mikyung", name: "정미경", short: "미경", role: "대표", notionName: "대표님" },
   { id: "minju", name: "김민주", short: "민주", role: "사업운영팀 팀장", notionName: "김민주" },
-  { id: "jin", name: "김진", short: "김진", role: "사업운영팀 매니저", notionName: "김진" },
+  { id: "jin", name: "김진", short: "진", role: "사업운영팀 매니저", notionName: "김진" },
 ];
 
 const MG = "mg-school";
