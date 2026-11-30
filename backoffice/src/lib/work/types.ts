@@ -15,6 +15,8 @@ export type WorkTask = {
   parentIds: string[];
   childIds: string[];
   update?: string; // 이번 주 업데이트
+  memo?: string; // 메모
+  partner?: string; // 주관기관·파트너
 };
 
 export type ContentItem = { id: string; title: string; url: string; status: string; date?: string; category?: string };

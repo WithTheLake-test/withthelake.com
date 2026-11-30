@@ -10,20 +10,23 @@ export type TaskCategory = (typeof TASK_CATEGORIES)[number];
 export const TASK_KINDS = ["프로젝트", "할 일", "마감·제출", "행사·미팅"] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
+// A task as the 진행 현황 and 팀 현황 screens use it. Values are Notion's as-is, so a status or
+// category added in Notion still shows (the lists above are only the mock data's values).
 export type Task = {
   id: string;
   title: string;
-  status: TaskStatus;
+  status: string;
   important: boolean; // 중요도 "높음"
   assigneeIds: string[];
   start?: string;
   due?: string;
-  category: TaskCategory;
-  kind: TaskKind;
+  category?: string;
+  kind?: string;
   parentId?: string;
   meetingTitle?: string;
   memo?: string;
   partner?: string;
+  update?: string; // 이번 주 업데이트
   notionUrl: string;
 };
 
