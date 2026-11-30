@@ -26,6 +26,8 @@ const COLUMN_NOTE: Record<(typeof BOARD_STATUSES)[number], string> = {
   완료: "최근 2주",
 };
 const ALL = "all";
+// Columns fold like toggles; 완료 always starts folded.
+const FOLD_DEFAULT: Record<string, boolean> = { 완료: true };
 
 const withAll = (values: readonly string[]) => [{ value: ALL, label: "전체" }, ...values.map((value) => ({ value, label: value }))];
 
@@ -65,6 +67,8 @@ function Board({ tasks }: { tasks: Task[] }) {
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [importantOnly, setImportantOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string>();
+  const [folded, setFolded] = useState(FOLD_DEFAULT);
+  const toggleFold = (status: string) => setFolded((prev) => ({ ...prev, [status]: !prev[status] }));
 
   const projects = tasks.filter((task) => tasks.some((t) => t.parentId === task.id)).sort((a, b) => a.title.localeCompare(b.title, "ko"));
   const everyone = memberIds.length === members.length;
@@ -113,22 +117,37 @@ function Board({ tasks }: { tasks: Task[] }) {
           <div className="grid grid-cols-[repeat(6,minmax(200px,1fr))] items-start gap-3">
             {BOARD_STATUSES.map((status) => {
               const column = visible.filter((task) => task.status === status);
+              const open = !folded[status];
               return (
                 <section key={status} data-column={status} className="rounded-xl bg-soft p-3">
-                  <div className="mb-3 px-1">
-                    <h2 className={`text-base font-bold ${status === "지연" && column.length ? "text-danger" : ""}`}>
-                      {status} <span className="font-normal text-muted">{column.length}</span>
-                    </h2>
-                    <p className="text-sm text-muted">{COLUMN_NOTE[status]}</p>
-                  </div>
-                  <ul className="space-y-2.5">
-                    {column.map((task) => (
-                      <li key={task.id}>
-                        <TaskCard task={task} tasks={tasks} selected={task.id === selectedId} onSelect={() => setSelectedId(task.id)} />
-                      </li>
-                    ))}
-                  </ul>
-                  {column.length === 0 && <p className="px-1 py-4 text-sm text-muted">해당 업무 없음</p>}
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleFold(status)}
+                    className={`flex w-full items-start gap-2 rounded-lg px-1 text-left hover:bg-line/40 ${open ? "mb-3" : ""}`}
+                  >
+                    <span className={`mt-0.5 text-sm text-muted transition-transform ${open ? "rotate-90" : ""}`} aria-hidden>
+                      ▶
+                    </span>
+                    <span>
+                      <span className={`block text-base font-bold ${status === "지연" && column.length ? "text-danger" : ""}`}>
+                        {status} <span className="font-normal text-muted">{column.length}</span>
+                      </span>
+                      <span className="block text-sm text-muted">{open ? COLUMN_NOTE[status] : "눌러서 펼치기"}</span>
+                    </span>
+                  </button>
+                  {open && (
+                    <>
+                      <ul className="space-y-2.5">
+                        {column.map((task) => (
+                          <li key={task.id}>
+                            <TaskCard task={task} tasks={tasks} selected={task.id === selectedId} onSelect={() => setSelectedId(task.id)} />
+                          </li>
+                        ))}
+                      </ul>
+                      {column.length === 0 && <p className="px-1 py-4 text-sm text-muted">해당 업무 없음</p>}
+                    </>
+                  )}
                 </section>
               );
             })}
