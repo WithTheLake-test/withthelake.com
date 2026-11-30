@@ -1,6 +1,7 @@
 "use client";
 
 import { parseBody, parseInline } from "@/generated/story-body";
+import { homepageAsset } from "@/lib/links";
 import SiteImage from "./SiteImage";
 
 // Same rules as the homepage StoryBody (shared story-body.ts), with matching sizes and spacing.
@@ -9,7 +10,8 @@ function InlineText({ text }: { text: string }) {
     if (part.type === "bold") return <strong key={i} className="font-semibold text-ink">{part.text}</strong>;
     if (part.type === "link") {
       return (
-        <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+        // "/contact" means a homepage page, not a backoffice one.
+        <a key={i} href={homepageAsset(part.href)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
           {part.text}
         </a>
       );
