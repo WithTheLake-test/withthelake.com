@@ -4,13 +4,13 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { WorkFeed } from "./types";
 
-// Live Notion + Google Calendar data, loaded only on the home and calendar screens.
+// Live Notion + Google Calendar data, loaded on the screens that show work (not the homepage editors).
 
 type FeedState = { feed: WorkFeed | null; refreshing: boolean; refresh: () => Promise<void> };
 
 const FeedContext = createContext<FeedState | null>(null);
 
-export const usesLiveFeed = (pathname: string) => pathname === "/" || pathname.startsWith("/calendar");
+export const usesLiveFeed = (pathname: string) => pathname === "/" || ["/calendar", "/progress", "/team"].some((path) => pathname.startsWith(path));
 
 async function fetchFeed(fresh: boolean): Promise<WorkFeed> {
   try {

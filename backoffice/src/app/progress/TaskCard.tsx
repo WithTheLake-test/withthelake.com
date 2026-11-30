@@ -3,22 +3,20 @@
 import Assignees from "@/components/Assignees";
 import DueLabel from "@/components/DueLabel";
 import type { Task } from "@/lib/data/types";
-import { useData } from "@/lib/store";
 import { isDone, projectLabel } from "@/lib/tasks";
 
 export function TaskBadges({ task }: { task: Task }) {
   return (
     <div className="flex gap-1.5">
       {task.important && <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-white">중요</span>}
-      <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs text-muted">{task.kind}</span>
+      {task.kind && <span className="rounded-full bg-soft px-2.5 py-0.5 text-xs text-muted">{task.kind}</span>}
     </div>
   );
 }
 
-type Props = { task: Task; selected: boolean; onSelect: () => void };
+type Props = { task: Task; tasks: Task[]; selected: boolean; onSelect: () => void };
 
-export default function TaskCard({ task, selected, onSelect }: Props) {
-  const { tasks } = useData();
+export default function TaskCard({ task, tasks, selected, onSelect }: Props) {
   const done = isDone(task);
 
   return (

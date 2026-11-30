@@ -1,5 +1,5 @@
-// External addresses; "#" until Notion and Google Calendar are connected.
-export const NOTION_TASKS_URL = "#";
+// External addresses; "#" until connected.
+export const NOTION_TASKS_URL = "https://app.notion.com/p/422414e3663181e8a425c17fa96013ce";
 export const GOOGLE_CALENDAR_URL = "#";
 // Notion home, where the 공동 주간목표 table is filled in.
 export const NOTION_HOME_URL = "https://app.notion.com/p/379414e3663180dcb5efd560c4c6ce3d";

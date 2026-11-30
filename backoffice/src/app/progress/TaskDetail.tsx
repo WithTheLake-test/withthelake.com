@@ -7,7 +7,6 @@ import DueLabel from "@/components/DueLabel";
 import ExternalLink from "@/components/ExternalLink";
 import type { Task } from "@/lib/data/types";
 import { fullDate } from "@/lib/date";
-import { useData } from "@/lib/store";
 import { byDue, isDone } from "@/lib/tasks";
 import { TaskBadges } from "./TaskCard";
 
@@ -20,8 +19,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export default function TaskDetail({ task }: { task?: Task }) {
-  const { tasks } = useData();
+export default function TaskDetail({ task, tasks }: { task?: Task; tasks: Task[] }) {
 
   if (!task) {
     return (
@@ -50,7 +48,8 @@ export default function TaskDetail({ task }: { task?: Task }) {
         <DueLabel task={task} date="full" />
       </Row>
       <Row label="프로젝트">{parent?.title ?? (projectId ? task.title : "없음")}</Row>
-      <Row label="카테고리">{task.category}</Row>
+      <Row label="카테고리">{task.category ?? "없음"}</Row>
+      {task.update && <Row label="이번 주">{task.update}</Row>}
       {task.meetingTitle && <Row label="회의록">{task.meetingTitle}</Row>}
       {task.partner && <Row label="주관·파트너">{task.partner}</Row>}
       {task.memo && <Row label="메모">{task.memo}</Row>}

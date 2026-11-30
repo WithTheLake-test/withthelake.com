@@ -102,6 +102,8 @@ export function createNotion(env: NotionEnv) {
       parentIds: relationIds(p["상위 항목"]),
       childIds: relationIds(p["하위 항목"]),
       update: text(p["이번 주 업데이트"]) || undefined,
+      memo: text(p["메모"]) || undefined,
+      partner: text(p["주관기관·파트너"]) || undefined,
     };
   };
 

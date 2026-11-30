@@ -7,11 +7,13 @@ import { SelectDropdown } from "@/components/Dropdown";
 import MemberDropdown from "@/components/MemberDropdown";
 import PageHeader from "@/components/PageHeader";
 import Segmented from "@/components/Segmented";
-import { TASK_STATUSES, type Task } from "@/lib/data/types";
+import { Unavailable } from "@/components/work/ui";
+import type { Task } from "@/lib/data/types";
 import { TODAY, addDays, endOfMonth, fullDate, monthOf, startOfWeek } from "@/lib/date";
-import { useData } from "@/lib/store";
 import { byDue, dueWithin, isOverdue, projectLabel } from "@/lib/tasks";
 import { useUser } from "@/lib/user";
+import { BOARD_STATUSES, IN_PROGRESS, toBoardTasks } from "@/lib/work/board";
+import { useWorkFeed } from "@/lib/work/feed";
 
 type Period = "week" | "last" | "month";
 
@@ -39,8 +41,18 @@ function Stat({ label, value, alert = false }: { label: string; value: number; a
 }
 
 export default function TeamView() {
+  const { members } = useUser();
+  const { feed } = useWorkFeed();
+  const header = (
+    <PageHeader title="팀 현황" description="담당자별 업무 현황입니다. 한 업무에 담당자가 여러 명이면 각 담당자에게 모두 포함됩니다." />
+  );
+  if (!feed) return <>{header}<p className="py-20 text-center text-muted">노션을 불러오는 중</p></>;
+  if (!feed.notion) return <>{header}<Unavailable source="노션" reason={feed.errors?.notion} /></>;
+  return <Team tasks={toBoardTasks(feed.notion.tasks, members)} />;
+}
+
+function Team({ tasks }: { tasks: Task[] }) {
   const { members, memberOf } = useUser();
-  const { tasks } = useData();
   const [period, setPeriod] = useState<Period>("week");
   const [memberIds, setMemberIds] = useState(() => members.map((member) => member.id));
   const [state, setState] = useState("all");
@@ -84,7 +96,7 @@ export default function TeamView() {
                 </div>
               </div>
               <div className="mt-5 grid grid-cols-3 gap-2">
-                <Stat label="진행 중" value={own(tasks).filter((task) => task.status === "진행중").length} />
+                <Stat label="진행 중" value={own(tasks).filter((task) => IN_PROGRESS.includes(task.status)).length} />
                 <Stat label={`${label} 마감`} value={own(dueInPeriod).length} />
                 <Stat label="마감 지남" value={overdue} alert={overdue > 0} />
               </div>
@@ -103,7 +115,7 @@ export default function TeamView() {
               value={state}
               options={[
                 { value: "all", label: "전체" },
-                ...TASK_STATUSES.map((value) => ({ value, label: value })),
+                ...BOARD_STATUSES.map((value) => ({ value, label: value })),
                 { value: OVERDUE, label: OVERDUE },
               ]}
               onChange={setState}
@@ -143,6 +155,7 @@ export default function TeamView() {
           </tbody>
         </table>
       </section>
+      <p className="mt-3 text-sm text-muted">진행 중은 노션 진행상태 진행중·대기(회신)·결과대기를 합친 숫자입니다. 보류 업무는 표시하지 않습니다.</p>
     </>
   );
 }
