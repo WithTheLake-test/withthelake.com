@@ -37,7 +37,7 @@ export default function TaskDetail({ task, tasks }: { task?: Task; tasks: Task[]
   return (
     <aside className="rounded-xl border border-line bg-white px-6 py-5">
       <TaskBadges task={task} />
-      <h2 className="mt-2 mb-4 text-lg font-bold">{task.title}</h2>
+      <h2 className="mt-2 mb-4 text-lg font-bold wrap-anywhere">{task.title}</h2>
 
       <Row label="진행상태">{task.status}</Row>
       <Row label="담당자">

@@ -30,7 +30,7 @@ export default function TaskCard({ task, tasks, selected, onSelect }: Props) {
       }`}
     >
       <TaskBadges task={task} />
-      <p className={`mt-2 text-base font-bold ${done ? "text-faint line-through" : ""}`}>{task.title}</p>
+      <p className={`mt-2 text-base font-bold wrap-anywhere ${done ? "text-faint line-through" : ""}`}>{task.title}</p>
       <p className="mt-0.5 truncate text-sm text-muted">{projectLabel(task, tasks)}</p>
       <div className="mt-2 flex items-center justify-between gap-2 text-sm">
         <Assignees ids={task.assigneeIds} muted className="min-w-0" />

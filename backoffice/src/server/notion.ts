@@ -95,7 +95,8 @@ export function createNotion(env: NotionEnv) {
       important: selectName(p["중요도"]) === "높음",
       kind: selectName(p["구분"]),
       category: selectName(p["카테고리"]),
-      assignees: multiNames(p["담당자"]),
+      // 담당자 lost its name in Notion once (it became ""), so fall back to the DB's only multi-select column.
+      assignees: multiNames(p["담당자"] ?? Object.values(p).find((v) => v.type === "multi_select")),
       start: start?.date,
       end: date?.end ? seoulParts(date.end).date : undefined,
       time: start?.time,
