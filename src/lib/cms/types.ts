@@ -181,6 +181,8 @@ export type SenioContent = {
     noticeBody: string;
   };
   orgs: { eyebrow: string; title: string; rows: { icon: IconName; target: string; usage: string }[]; note: string };
+  /** 현장 운영 영상 (YouTube). youtubeId 가 비어 있으면 섹션을 숨깁니다. */
+  video: { eyebrow: string; title: string; lead: string; youtubeId: string; videoTitle: string };
   cta: {
     eyebrow: string;
     title: string;

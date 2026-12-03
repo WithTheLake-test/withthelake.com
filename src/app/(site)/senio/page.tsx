@@ -4,6 +4,7 @@ import SenioFlow from "@/components/senio/SenioFlow";
 import SenioProducts from "@/components/senio/SenioProducts";
 import SenioRnd from "@/components/senio/SenioRnd";
 import SenioOrgs from "@/components/senio/SenioOrgs";
+import SenioVideo from "@/components/senio/SenioVideo";
 import SenioCta from "@/components/senio/SenioCta";
 import { getContent } from "@/lib/cms/store";
 
@@ -25,6 +26,7 @@ export default async function SenioPage() {
       <SenioProducts data={senio.products} />
       <SenioRnd data={senio.rnd} impact={impact} />
       <SenioOrgs data={senio.orgs} />
+      <SenioVideo data={senio.video} />
       <SenioCta data={senio.cta} site={site} />
     </>
   );

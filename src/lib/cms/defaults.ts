@@ -404,6 +404,13 @@ export const DEFAULT_CONTENT: SiteContent = {
       ],
       note: "기관 규모와 운영 방식에 따라 도입 구성을 조정할 수 있습니다. 실증 참여나 도입 상담은 아래로 문의해 주세요.",
     },
+    video: {
+      eyebrow: "In the Field",
+      title: "현장에서 이렇게 운영합니다",
+      lead: "",
+      youtubeId: "",
+      videoTitle: "SENIO 현장 운영 영상",
+    },
     cta: {
       eyebrow: "05 · Contact",
       title: "SENIO를 현장에서 확인해 보세요",
