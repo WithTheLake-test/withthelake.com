@@ -3,10 +3,13 @@ import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import type { SenioContent } from "@/lib/cms/types";
 
-/** 현장 운영 영상. 문의(CTA) 바로 앞에서 실제 운영 모습을 보여 줍니다. youtubeId 가 없으면 그리지 않습니다. */
+/**
+ * 현장 운영 영상. 히어로 바로 아래에서 소리 없이 자동 재생됩니다(브라우저는 음소거일 때만 자동 재생을 허용).
+ * youtubeId 가 없으면 그리지 않습니다.
+ */
 export default function SenioVideo({ data }: { data: SenioContent["video"] }) {
   if (!data.youtubeId) return null;
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.youtubeId)}?rel=0&modestbranding=1&playsinline=1`;
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.youtubeId)}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
 
   return (
     <section className="section bg-white">
@@ -19,7 +22,6 @@ export default function SenioVideo({ data }: { data: SenioContent["video"] }) {
               className="absolute inset-0 h-full w-full"
               src={src}
               title={data.videoTitle}
-              loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen

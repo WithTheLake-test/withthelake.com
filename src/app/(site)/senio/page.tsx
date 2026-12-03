@@ -22,11 +22,11 @@ export default async function SenioPage() {
   return (
     <>
       <SenioHero data={senio.hero} />
+      <SenioVideo data={senio.video} />
       <SenioFlow data={senio.flow} />
       <SenioProducts data={senio.products} />
       <SenioRnd data={senio.rnd} impact={impact} />
       <SenioOrgs data={senio.orgs} />
-      <SenioVideo data={senio.video} />
       <SenioCta data={senio.cta} site={site} />
     </>
   );
