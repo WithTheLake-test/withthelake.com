@@ -410,6 +410,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       lead: "",
       youtubeId: "",
       videoTitle: "SENIO 현장 운영 영상",
+      caseLabel: "",
+      caseText: "",
     },
     cta: {
       eyebrow: "05 · Contact",

@@ -4,7 +4,7 @@ import SectionHeading from "@/components/SectionHeading";
 import type { SenioContent } from "@/lib/cms/types";
 
 /**
- * 현장 운영 영상. 히어로 바로 아래에서 소리 없이 자동 재생됩니다(브라우저는 음소거일 때만 자동 재생을 허용).
+ * 현장 운영 영상. 적용 가능 기관 표 바로 위에서 소리 없이 자동 재생됩니다(브라우저는 음소거일 때만 자동 재생을 허용).
  * youtubeId 가 없으면 그리지 않습니다.
  */
 export default function SenioVideo({ data }: { data: SenioContent["video"] }) {
@@ -28,6 +28,15 @@ export default function SenioVideo({ data }: { data: SenioContent["video"] }) {
             />
           </div>
         </Reveal>
+
+        {data.caseText && (
+          <p className="t-body mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+            {data.caseLabel && (
+              <span className="rounded-full bg-primary-soft px-3 py-1 text-[14px] font-bold text-primary">{data.caseLabel}</span>
+            )}
+            <span>{data.caseText}</span>
+          </p>
+        )}
       </Container>
     </section>
   );
