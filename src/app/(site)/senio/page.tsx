@@ -25,7 +25,7 @@ export default async function SenioPage() {
       <SenioFlow data={senio.flow} />
       <SenioProducts data={senio.products} />
       <SenioRnd data={senio.rnd} impact={impact} />
-      <SenioVideo data={senio.video} />
+      <SenioVideo data={senio.video} joinWith="next" />
       <SenioOrgs data={senio.orgs} />
       <SenioCta data={senio.cta} site={site} />
     </>
