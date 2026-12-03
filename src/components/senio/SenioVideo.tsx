@@ -19,7 +19,7 @@ export default function SenioVideo({
   wide?: boolean;
 }) {
   if (!data.youtubeId) return null;
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.youtubeId)}?autoplay=1&mute=1&rel=0&modestbranding=1&playsinline=1`;
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.youtubeId)}?autoplay=1&mute=1&cc_load_policy=0&iv_load_policy=3&rel=0&modestbranding=1&playsinline=1`;
 
   return (
     // 이웃 섹션과 같은 배경(bg-cream)으로 이어 붙여 한 흐름으로 보이게 합니다.
